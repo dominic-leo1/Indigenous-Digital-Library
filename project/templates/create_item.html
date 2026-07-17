@@ -1,0 +1,93 @@
+{% extends "base.html" %}
+
+{% block title %}Indigenous Collections{% endblock %}
+
+{% block content %}
+
+    <!-- This section displays the selected collection item and their details. -->
+    <main class="container my-5">
+
+        <div class="row">
+
+            <section class="col-md-7">
+
+                <!-- This section displays metadata associated with the selected item. In a form if admin or library staff, and static if else. -->
+                <section class="mt-4">
+
+                    <h3>Item Information</h3>
+
+                    <form method="POST" enctype="multipart/form-data">
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-3">
+                            {{ form.title.label(class="form-label") }}
+                            {{ form.title(class="form-control") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.description.label(class="form-label") }}
+                            {{ form.description(class="form-control", rows=4) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.file.label(class="form-label") }}
+                            {{ form.file(class="form-control") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.format.label(class="form-label") }}
+                            {{ form.format(class="form-select") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.language.label(class="form-label") }}
+                            {{ form.language(class="form-control") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.physicalLocation.label(class="form-label") }}
+                            {{ form.physicalLocation(class="form-control") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.collection.label(class="form-label") }}
+                            {{ form.collection(class="form-select") }}
+                        </div>
+
+                        <h3 class="mt-4">Cultural Details</h3>
+
+                        <div class="mb-3">
+                            {{ form.mob.label(class="form-label") }}
+                            {{ form.mob(class="form-select") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.culturalSummary.label(class="form-label") }}
+                            {{ form.culturalSummary(class="form-control", rows=3) }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.restrictions.label(class="form-label") }}
+                            {{ form.restrictions(class="form-control") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.warning.label(class="form-label") }}
+                            {{ form.warning(class="form-control") }}
+                        </div>
+
+                        {{ form.submit(class="btn btn-primary") }}
+
+                    </form>
+
+                </section>
+
+            </section>
+
+        </div>
+
+    </main>
+
+
+
+{% endblock %}

@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Indigenous Collections{% endblock %}
+
+{% block content %}
+
+<div class="home-bg">
+    <div class="container-fluid px-4 mt-3">
+
+        <!-- Hero Title -->
+
+        <div class="jumbotron text-center hero-transparent py-3 mb-4">
+            <h1 class="display-4">Indigenous Collections</h1>
+            <p class="lead">
+                A culturally respectful digital archive supporting Indigenous knowledge,
+                preservation and access under CARE principles.
+            </p>
+        </div>
+
+        <!-- Search + Filters -->
+
+        <form method="GET" action="{{ url_for('main.home') }}" class="mb-4">
+
+            <div class="row">
+
+                <!-- Keyword search function -->
+                <div class="col-md-4 mb-2">
+                    <input type="text"
+                           class="form-control"
+                           name="keyword"
+                           placeholder="Search collection..."
+                           value="{{ request.args.get('keyword','') }}">
+                </div>
+
+
+                <!-- Access search filter -->
+                <div class="col-md-2 mb-2">
+                    <select name="recordClassification" class="form-control">
+                        <option value="">Access</option>
+                        <option value="public">public</option>
+                        <option value="restricted">restricted</option>
+                        <option value="under review">under review</option>
+                    </select>
+                </div>
+
+                <!-- Cultural group filter -->
+                <div class="col-md-2 mb-2">
+                    <select name="mob" class="form-control">
+                        <option value="">Mob</option>
+                        {% for each in mobs %}
+                        <option value="{{each}}">{{each}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2 mb-2">
+                    <select name="format" class="form-control">
+                        <option value="">Formats</option>
+                        {% for each in formats %}
+                        <option value="{{each}}">{{each}}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <!-- Filter Button -->
+                <div class="col-md-2 mb-2">
+                    <button class="btn btn-primary w-100">
+                        Filter
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- No results exception handler -->
+            {% if no_results %}
+
+            <div class="empty-state">
+                <h4>No items found</h4>
+                <p>Try adjusting your filters or search terms.</p>
+            </div>
+
+            {% endif %}
+
+        </form>
+
+        <!-- Carousel item viewer -->
+
+        <!-- Displays items as a carousel fading between item transitions -->
+        <div id="multiCarousel" class="carousel slide carousel-fade mb-5" data-bs-ride="carousel">
+
+            <div class="carousel-inner">
+
+                <!-- Breaks items into batches of 3 -->
+                {% set chunks = items|batch(3, fill_with=None) %}
+
+                {% for chunk in chunks %}
+
+                <div class="carousel-item {% if loop.first %}active{% endif %}">
+
+                    <div class="row no-gutters">
+
+                        {% for item in chunk %}
+
+                        {% if item %}
+
+                        <div class="col-md-4 px-2">
+
+                            <div class="card h-100 shadow-sm">
+
+                                <!-- Images -->
+                                {% if item.fileLink %}
+
+
+                                <!-- handler for videos with .mp4 extension -->
+                                {% if item.fileLink.endswith('.mp4') %}
+
+                                <video class="card-img-top"
+                                       style="height:200px; width:100%; object-fit:cover; background:black;"
+                                       autoplay
+                                       muted
+                                       loop
+                                       playsinline
+                                       preload="metadata"
+                                       poster="{{ url_for('static', filename='fileLink/poster.jpg') }}">
+
+                                    <source src="{{ url_for('static', filename='images/' + item.fileLink) }}"
+                                            type="video/mp4">
+                                </video>
+
+                                {% else %}
+
+                                <img src="{{ url_for('static', filename='images/' + item.fileLink) }}"
+                                     class="card-img-top"
+                                     style="height:200px; object-fit:cover;">
+
+                                {% endif %}
+
+                                {% else %}
+
+                                <img src="https://via.placeholder.com/300x200"
+                                     class="card-img-top">
+
+                                {% endif %}
+
+
+                                <!-- Badges for the items -->
+                                <div class="card-body text-center">
+
+                                    <h6>{{ item.title }}</h6>
+
+                                    <div class="mb-2">
+
+                                        {% if item.format %}
+                                        <span class="badge bg-warning">{{ item.format }}</span>
+                                        {% endif %}
+
+                                        {% if item.recordClassification %}
+                                        <span class="badge bg-secondary">{{ item.recordClassification }}</span>
+                                        {% endif %}
+
+                                        {% if item.mob %}
+                                        <span class="badge bg-success">{{ item.mob }}</span>
+                                        {% endif %}
+
+                                        {% if item.language %}
+                                        <span class="badge bg-success">{{ item.language }}</span>
+                                        {% endif %}
+
+                                    </div>
+
+                                    <a href="{{ url_for('main.item_details', item_id=item.item_id) }}"
+                                       class="btn btn-sm btn-primary">
+                                        View
+                                    </a>
+
+                                </div>
+
+                            </div>
+
+                        </div>
+
+                        {% endif %}
+
+                        {% endfor %}
+
+                    </div>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+
+            <!-- Carousel Manual left Button Controls -->
+            <a class="carousel-control-prev" href="#multiCarousel" data-bs-slide="prev">
+                <span class="carousel-control-prev-icon"></span>
+            </a>
+            <!-- Carousel Manual right Button Controls -->
+            <a class="carousel-control-next" href="#multiCarousel" data-bs-slide="next">
+                <span class="carousel-control-next-icon"></span>
+            </a> 
+
+        </div>
+
+        <div style="height: 40px;"></div>
+
+
+    </div>
+</div>
+    {% endblock %}

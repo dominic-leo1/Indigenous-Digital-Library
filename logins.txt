@@ -1,0 +1,6 @@
+dom@test.com        pass1234
+morgan@test.com     password1
+tim@test.com        password2
+rachael@test.com    password3
+mary@test.com       password4
+david@test.com      password5

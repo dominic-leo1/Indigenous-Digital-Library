@@ -1,0 +1,207 @@
+/* 
+   System CSS
+   Works with Bootstrap 4
+ */
+
+
+/* Global Sytle*/
+body {
+    background-color: #f8f9fa;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    color: #212529;
+}
+/* Prevent content hiding behind fixed navbar/footer */
+body {
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+
+
+/* Navbar */
+.navbar-brand {
+    font-weight: 500;
+    letter-spacing: 0.5px;
+}
+.nav-link {
+    font-size: 0.95rem;
+}
+    .nav-link:hover {
+        opacity: 0.85;
+    }
+
+/* Hero */
+.hero-transparent {
+    background: transparent !important;
+    box-shadow: none !important;
+    border: none !important;
+}
+    .hero-transparent h1,
+    .hero-transparent p {
+        color: white !important;
+        font-weight: 700;
+    }
+
+/* Home Page Background */
+.home-bg {
+    background-image: url("../images/background.jpg");
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    min-height: 60vh;
+}
+
+/* Carousel */
+.carousel-fade .carousel-item {
+    opacity: 0;
+    transition: opacity 0.8s ease-in-out;
+}
+    .carousel-fade .carousel-item.active {
+        opacity: 1;
+    }
+.carousel-fade .carousel-item-next,
+.carousel-fade .carousel-item-prev {
+    transform: none;
+}
+
+/* No Items Found Aleart */
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-height: 30vh; /* controls vertical space */
+    text-align: center;
+    margin: 40px 0;
+    color: yellow;
+}
+    .empty-state h4 {
+        color: yellow;
+        font-weight: 800;
+        font-size:2.5rem
+    }
+    .empty-state p {
+        color: yellow;
+        opacity: 0.9;
+        font-size: 1.3rem
+    }
+
+/* Cards for items */
+.card {
+    border-radius: 10px;
+    border: 1px solid #e5e5e5;
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+    .card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+    }
+.card-title {
+    font-weight: 600;
+}
+
+/* Badges */
+.badge {
+    font-size: 0.75rem;
+    padding: 6px 10px;
+    border-radius: 12px;
+}
+
+/* Forms */
+form .form-control {
+    border-radius: 6px;
+    border: 1px solid #ced4da;
+}
+    form .form-control:focus {
+        border-color: #495057;
+        box-shadow: none;
+    }
+textarea {
+    resize: none;
+}
+
+/* BUuttons */
+.btn {
+    border-radius: 6px;
+    font-weight: 500;
+}
+.btn-primary {
+    background-color: #2c3e50;
+    border-color: #2c3e50;
+}
+    .btn-primary:hover {
+        background-color: #1f2d3a;
+        border-color: #1f2d3a;
+    }
+
+/* Alearts */
+.alert {
+    border-radius: 8px;
+}
+
+
+/* Item Detail Page */
+.item-image {
+    border-radius: 10px;
+    width: 100%;
+    object-fit: cover;
+}
+.metadata-box {
+    background: #ffffff;
+    border: 1px solid #e5e5e5;
+    border-radius: 10px;
+    padding: 15px;
+}
+
+/* Assessment Page */
+.assessment-panel {
+    background-color: #ffffff;
+    border: 1px solid #dee2e6;
+    border-radius: 10px;
+    padding: 15px;
+    margin-bottom: 20px;
+}
+.assessment-comment {
+    border-left: 4px solid #2c3e50;
+    padding-left: 10px;
+    margin-bottom: 10px;
+}
+
+/* FOooter */
+footer {
+    font-size: 0.85rem;
+    opacity: 0.95;
+}
+
+/* Accessiability */
+a {
+    text-decoration: none;
+}
+    a:hover {
+        text-decoration: underline;
+    }
+
+/* MOBILE RESPONSIVE TWEAKS */
+
+@media (max-width: 768px) {
+    .card {
+        margin-bottom: 15px;
+    }
+
+    .navbar-nav {
+        text-align: center;
+    }
+}
+
+/* custom */
+.carousel-control-prev {
+    left: -70px;
+}
+ 
+.carousel-control-next {
+    right: -70px;
+}
+#multiCarousel {
+    padding-left: 50px;
+    padding-right: 50px;
+}
+ 

@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Page Not Found{% endblock %}
+
+{% block content %}
+
+<div class="row justify-content-center">
+    <div class="col-md-8 text-center">
+
+        <!-- Error Card -->
+        <div class="card shadow-sm border-0 mt-5">
+
+            <div class="card-body p-5">
+
+                <!-- Error -->
+                <h1 class="display-3 text-danger font-weight-bold">
+                    404
+                </h1>
+
+                <h3 class="mb-3">
+                    Page Not Found
+                </h3>
+
+                <p class="text-muted mb-4">
+                    The page you are trying to access does not exist, has been moved, or is no longer available.
+                </p>
+
+                <hr>
+
+                <p class="mb-4">
+                    You may have followed a broken link or entered an incorrect URL.
+                    Please return to the homepage or use the navigation menu.
+                </p>
+
+                <!-- Button -->
+                <a href="{{ url_for('main.home') }}" class="btn btn-primary">
+                    Return Home
+                </a>
+
+                {% if current_user.is_authenticated %}
+                <a href="{{ url_for('main.home') }}#collection" class="btn btn-outline-secondary">
+                    Browse Collections
+                </a>
+                {% else %}
+                <a href="{{ url_for('main.login') }}" class="btn btn-outline-secondary">
+                    Login
+                </a>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- Footnote -->
+        <p class="text-muted mt-3 small">
+            Indigenous Collections System – IFQ582
+        </p>
+
+    </div>
+</div>
+
+{% endblock %}

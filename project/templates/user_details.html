@@ -1,0 +1,282 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container mt-5">
+
+    <div class="row">
+
+
+        <div class="col-md-4">
+
+            <div class="card">
+
+                <div class="card-header">
+                    <h4>Edit User</h4>
+                </div>
+
+                <div class="card-body">
+
+                    <form method="POST" action="{{ url_for('main.update_user_route', user_id=user.id) }}">
+
+                        {{ form.hidden_tag() }}
+
+                        <div class="mb-3">
+                            {{ form.name.label(class="form-label") }}
+                            {{ form.name(class="form-control") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.email.label(class="form-label") }}
+                            {{ form.email(class="form-control") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.mob.label(class="form-label") }}
+                            {{ form.mob(class="form-select") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.role.label(class="form-label") }}
+                            {{ form.role(class="form-select") }}
+                        </div>
+
+                        <div class="mb-3">
+                            {{ form.reviewer.label(class="form-label") }}
+                            {{ form.reviewer(class="form-select") }}
+                        </div>
+
+                        <div class="d-grid">
+                            {{ form.submit(class="btn btn-primary") }}
+                        </div>
+
+                    </form>
+
+                </div>
+
+            </div>
+        </div>
+
+        <div class="col-md-8">
+
+
+
+            <div class="card mb-4">
+
+                <div class="card-header">
+                    <h4>Access Requests</h4>
+                </div>
+
+
+                <div class="card-body">
+
+                    <table class="table">
+
+                        <thead>
+
+                            <tr>
+                                <th>Item</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+
+                        </thead>
+
+
+                        <tbody>
+
+
+                            {% for request in accessrequests %}
+
+                            <tr>
+
+                                <td>
+                                    <a href="{{ url_for('main.item_assessment', item_id=request.item_id) }}">
+                                        {{ request.item_id }}
+                                    </a>
+                                </td>
+
+
+                                <td>
+
+                                    {% if request.status == "approved" %}
+
+                                        <span class="badge bg-success">
+                                            Approved
+                                        </span>
+
+                                    {% elif request.status == "rejected" %}
+
+                                        <span class="badge bg-danger">
+                                            Rejected
+                                        </span>
+
+                                    {% else %}
+
+                                        <span class="badge bg-warning">
+                                            Under Review
+                                        </span>
+
+                                    {% endif %}
+
+                                </td>
+
+
+                                <td>
+                                    {{ request.date }}
+                                </td>
+
+
+                            </tr>
+
+
+                            {% else %}
+
+                            <tr>
+                                <td colspan="3">
+                                    No access requests
+                                </td>
+                            </tr>
+
+                            {% endfor %}
+
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </div>
+
+
+
+
+
+
+            <div class="card">
+
+                <div class="card-header">
+
+                    <h4>
+                        Role Requests
+                    </h4>
+
+                </div>
+
+
+                <div class="card-body">
+
+
+                    <table class="table">
+
+
+                        <thead>
+
+                            <tr>
+                                <th>Role</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                            </tr>
+
+                        </thead>
+
+
+
+                        <tbody>
+
+
+                            {% for request in rolerequests %}
+
+
+                            <tr>
+
+                                <td>
+                                    {{ request.role }}
+                                </td>
+                                <td>
+                                    {{ request.reason }}
+                                </td>   
+
+                                <td>
+
+                                    {% if request.status == "approved" %}
+
+                                        <span class="badge bg-success">
+                                            Approved
+                                        </span>
+
+                                    {% elif request.status == "rejected" %}
+
+                                        <span class="badge bg-danger">
+                                            Rejected
+                                        </span>
+
+                                    {% else %}
+                            
+                                            <form method="POST" action="{{ url_for('main.update_role_request_route', user_id=user.id) }}">
+
+                                                <input type="hidden" name="request_id" value="{{ request.id }}">
+                                                <input type="hidden" name="role" value="{{ request.role }}">
+
+                                                <select name="status" class="form-select form-select-sm">
+
+                                                    <option value="approved">Approved</option>
+                                                    <option value="rejected">Rejected</option>
+
+                                                </select>
+
+                                                <button type="submit"
+                                                        name="update_role_request"
+                                                        class="btn btn-primary btn-sm mt-2">
+                                                    Update
+                                                </button>
+
+                                            </form>
+
+                                    {% endif %}
+
+
+                                </td>
+
+
+                                <td>
+                                    {{ request.created_at }}
+                                </td>
+
+
+                            </tr>
+
+
+                            {% else %}
+
+                            <tr>
+
+                                <td colspan="3">
+                                    No role requests
+                                </td>
+
+                            </tr>
+
+
+                            {% endfor %}
+
+
+                        </tbody>
+
+
+                    </table>
+
+
+                </div>
+
+
+            </div>
+
+
+        </div>
+
+
+    </div>
+{% endblock %}

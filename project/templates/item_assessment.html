@@ -1,0 +1,332 @@
+{% extends "base.html" %}
+
+{% block title %}Indigenous Collections{% endblock %}
+
+{% block content %}
+    <!-- This section contains the assessment workflow for a collection item. -->
+    <main class="container my-5">
+
+        <div class="row">
+
+            <section class="col-lg-5 mb-4">
+
+                <!-- This card displays the item currently under assessment. -->
+                <article class="card">
+
+                    {% if item.fileLink %}
+                    <img src="{{ url_for('static', filename='images/' + item.fileLink) }}"
+                         class="card-img-top"
+                         alt="{{ item.title }}">
+
+                    {% endif %}
+
+                    <div class="card-body">
+
+                        <h2 class="card-title">
+
+                            {{ item.title }}
+
+                        </h2>
+
+                    </div>
+
+                </article>
+
+                <!-- This card displays information about an item. If the user is an admin it shows a form, if they are not admin it shows static information. -->
+                <section class="mt-4">
+
+                    <h3>Item Information</h3>
+
+                    <ul class="list-group mb-4">
+
+                        <li class="list-group-item">
+                            <strong>Item ID:</strong> {{ item.item_id }}
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Description:</strong> {{ item.description }}
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Format:</strong> {{ item.format }}
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Language:</strong> {{ item.language }}
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Date:</strong> {{ item.dateMetadata }}
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Physical Location:</strong> {{ item.physicalLocation }}
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Collection:</strong> {{ item.collection }}
+                        </li>
+
+                    </ul>
+
+                </section>
+
+                                <!-- This section allows authorised users to review cultural metadata. -->
+                <article class="card mb-4">
+
+                    <div class="card-header">
+
+                        Cultural Details
+
+                    </div>
+
+                    <div class="card-body">
+
+                        <form method="POST" action="{{ url_for('main.update_cultural_information', item_id=item.item, access_request_id=accessRequestID) }}">
+
+                            <div class="form-group">
+
+                                <label for="mob">
+
+                                    Mob
+
+                                </label>
+
+                                <select name="mob" class="form-control">
+                                    <option value="">Mob</option>
+                                    {% for each in mobs %}
+                                    <option value="{{each}}" {% if each == item.mob %}selected{% endif %}>{{each}}</option>
+                                    {% endfor %}
+                                </select>
+
+                            </div>
+
+
+                            <div class="form-group">
+
+                                <label for="summary">
+
+                                    Cultural Summary
+
+                                </label>
+
+                                <textarea id="summary"
+                                          class="form-control"
+                                          name="culturalSummary"
+                                          rows="3">{{ item.culturalSummary }}</textarea>
+
+                            </div>
+
+                            <div class="form-group">
+
+                                <label for="restrictions">
+
+                                    Restrictions
+
+                                </label>
+
+                                <textarea id="restrictions"
+                                          class="form-control"
+                                          name="restrictions"                                          
+                                          rows="2">{{ item.restrictions }}</textarea>
+
+                            </div>      
+                            
+                        
+
+                            <button type="submit"
+                                    class="btn btn-secondary">
+
+                                Update Cultural Details
+
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                </article>
+
+            </section>
+
+            <section class="col-lg-7">
+
+                <!-- This alert displays the current status of the item. -->
+                <div class="alert alert-warning">
+
+                    <strong>Item Access Status:</strong>
+
+                    {{ item.recordClassification }}
+
+                </div>
+                
+                    <div class="card-header">
+                        Request Details
+                    </div>
+                    <p>Total Requests: {{ totalRequest }}</p>
+   
+                    {% for r in requests %}
+                    <ul class="list-group mb-4">
+                        <li class="list-group-item">
+                            <strong>Request ID:</strong> {{ r.accessRequestID }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Request Date:</strong> {{ r.dateRequest }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Request Made By:</strong> {{ r.name }}
+                        </li>
+                        <li class="list-group-item">
+                            <strong>Status:</strong> {{ r.requestStatus }}
+                        </li>
+                    </ul>
+                    {% endfor %}
+
+                <!-- This section allows discussion between Elders and Library Staff. -->
+                <article class="card mb-4">
+
+                    <div class="card-header">
+
+                        Previous Decisions On This Request
+
+                    </div>
+
+                    <div class="card-body">
+                        <div>
+                            <table class="table table-borderless mb-0">
+                                <tbody>
+                                    {% for assessment in assessments %}
+                                    <tr>
+                                        <td class="align-top">
+                                            <div class="alert alert-danger">
+                                                <strong>{{ assessment.decision }}</strong>
+                                            </div>
+                                        </td>
+                                        <td>
+                                            <strong>{{ assessment.userName }}</strong> - {{ assessment.dateAssessment }}
+                                            <br>
+                                            {{ assessment.comments }}
+                                        </td>
+                                    </tr>
+                                    {% else %}
+                                        <tr><td colspan="2">No previous decisions for this request.</td></tr>
+                                    {% endfor %}
+                                </tbody>
+                            </table>
+
+                        </div>
+
+                    </div>
+
+                </article>
+
+                <article class="card mb-4">
+
+                    <div class="card-header">
+
+                        Add New Assessment Decision
+
+                    </div>
+
+                <!-- shows warning to admins that their decision is final. -->
+                    <div class="card-body">  
+                        {% if current_user.role == 'admin' %} 
+                            <div class="alert alert-info"> 
+                                Your decision will update the item's access status. 
+                            </div>
+                        {% endif %}
+                            <p>access request: {{ requests.accessRequestID }}</p>
+                        <form method="POST" 
+                            action="{{ url_for('main.add_assessment', item_id=item.item_id, access_request_id=accessRequestID) }}">
+
+                            <div class="form-group">
+                                <label for="decision">Decision</label>
+                                <select id="decision" name="decision" class="form-control">
+                                    <option value="approved">Approve</option>
+                                    <option value="rejected">Reject</option>
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="comments">Comments</label>
+                                <textarea id="comments" name="comments" 
+                                        class="form-control" rows="4"></textarea>
+                            </div>
+                            <input type="submit" value="Save Decision" class="btn btn-primary">
+                        </form>
+                    </div>
+                </article>
+
+                {% if current_user.role == 'admin' %}
+                <form method="POST" action="{{ url_for('main.delete_item', item_id=item.item) }}">
+                    <input type="submit" value="Delete Item" class="btn btn-danger">
+                </form>
+                {% endif %}
+
+            </section>
+        </div>
+    </main>
+
+    <!-- This section explains how cultural governance supports assessment decisions. -->
+    <section class="container mb-5">
+
+        <article class="card">
+
+            <div class="card-body">
+
+                <h3>Cultural Governance</h3>
+
+                <p>
+
+                    Assessment decisions are made collaboratively between
+                    Community Elders and Library Staff. Decisions follow
+                    Indigenous cultural protocols, Indigenous Data Sovereignty
+                    principles and the CARE Principles for Indigenous Data
+                    Governance.
+
+                </p>
+                <p>
+                    Learn more from the official organisation:
+                    <a href="https://www.gida-global.org/care" target="_blank">
+                        Global Indigenous Data Alliance (GIDA) – CARE Principles
+                    </a>
+                </p>
+            </div>
+
+        </article>
+
+    </section>
+
+    <!-- ## DELETE -->
+
+    <!-- This footer provides contact and copyright information. -->
+    <footer class="bg-dark text-light py-3 fixed-bottom">
+
+        <section class="container text-center">
+
+            <p class="mb-1">
+
+                Copyright 2026 Academic Library –
+                Indigenous Collections
+
+            </p>
+
+            <p class="mb-0">
+
+                Contact: Whadjuk.Nyoongar@academic.library.edu.au
+
+            </p>
+
+        </section>
+
+    </footer>
+
+</body>
+
+</html>
+
+    <!-- ## END DELETE -->
+
+
+
+{% endblock %}

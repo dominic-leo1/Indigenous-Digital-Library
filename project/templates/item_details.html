@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+
+{% block title %}Indigenous Collections{% endblock %}
+
+{% block content %}
+
+{% import 'bootstrap5/form.html' as wtf %}
+
+
+    <!-- This section provides cultural advice before being granted access to collection content. -->
+    {% if item.warning == present %}
+    <section class="container mt-3">
+
+        <div class="alert alert-warning">
+
+            This contains sensitive information
+            
+        </div>
+
+    </section>
+    {% endif %}
+
+    <!-- This section displays the selected collection item and their details. -->
+    <main class="container my-5">
+
+        <div class="row">
+
+            <section class="col-md-5 mb-4">
+
+                <article class="card">
+
+                    
+                    <div class="card-body">
+                        <h2 class="card-title"> Title: {{ item.title }}</h2>
+                    </div>
+
+                    {% if item.fileLink %}
+
+                    <img src="{{ url_for('static', filename='images/' + item.fileLink) }}"
+                         class="card-img-top"
+                         alt="Rainbow Serpent Song">
+                        
+                    {% endif %}
+
+                    
+
+                </article>
+
+            </section>
+
+            <section class="col-md-7">
+
+                <!-- This section displays metadata associated with the selected item. In a form if admin or library staff, and static if else. -->
+                {% if can_view_item %}
+                <section class="mt-4">
+
+                    <h3>Item Information</h3>
+
+                    {% if current_user.role == 'admin' or current_user.role == 'library staff' %}
+
+                        {{ wtf.render_form(item_form, action=url_for('main.update_information', item_id=item.item_id)) }}
+
+                    {% else %}
+                        
+                    {% if current_user.role == 'admin' %}
+                    <form method="POST" action="{{ url_for('main.delete_item', item_id=item.item_id) }}">
+                        <input type="submit" value="Delete Item" class="btn btn-danger">
+                    </form>
+                    {% endif %}
+
+                    <ul class="list-group mb-4">
+
+                        <li class="list-group-item">
+                            <strong>Item ID:</strong> {{ item.item_id }}
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Description:</strong> {{ item.description }}
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Format:</strong> {{ item.format }}
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Language:</strong> {{ item.language }}
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Date:</strong> {{ item.dateMetadata }}
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Physical Location:</strong> {{ item.physicalLocation }}
+                        </li>
+
+                        <li class="list-group-item">
+                            <strong>Collection:</strong> {{ item.collection }}
+                        </li>
+
+                    </ul>
+
+                    {% endif %}
+
+                </section>
+
+                <!-- This section provides additional information about the selected item. -->
+                <section>
+
+                    <h3>Cultural Details</h3>
+
+                    <table class="table table-bordered">
+
+                        <tr>
+                            <th>Mob</th>
+                            <td>{{ item.mob }}</td>
+                        </tr>
+
+                        <tr>
+                            <th>Cultural Summary</th>
+                            <td>{{ item.culturalSummary }} </td>
+                        </tr>
+
+                        <tr>
+                            <th>Restrictions</th>
+                            <td>{{ item.recordClassification }}</td>
+                        </tr>
+
+                    </table>
+                    
+                </section>
+
+                {% else %}
+                    <div class="card-body">
+                        <h2 class="card-title">{{ item.title }}</h2>
+                        <div class="alert alert-danger">
+                            Viewing this item is restricted to approved users. Please submit an access request below if you wish to access the item.
+                        </div>
+                    </div>
+                
+
+            </section>
+
+        </div>
+
+    </main>
+
+    <!-- This section allows users to submit a request to staff for access to the item. -->
+
+    <section class="container mb-5">
+        <article class="card">
+            <div class="card-body">
+                <h3>Request Access</h3>
+                <p>Submit a request to access this restricted collection item.</p>
+                <form method="POST" action="{{ url_for('main.request_access', item_id=item.item_id) }}">
+                    <input type="submit" value="Submit Request" class="btn btn-primary">
+                </form>
+            </div>
+        </article>
+    </section>
+    {% endif %}
+
+
+    <!-- This section advises how access requests are reviewed. -->
+    <section class="container mb-5">
+
+        <article class="card">
+
+            <div class="card-body">
+
+                <h3>Access and Cultural Protocols</h3>
+
+                <p>
+
+                    Access requests are reviewed by Library Staff and,
+                    where appropriate, Community Elders. Decisions are
+                    made according to cultural protocols, Indigenous
+                    Data Sovereignty principles and the CARE Principles
+                    for Indigenous Data Governance.
+
+                </p>
+                <p>
+                    Learn more from the official organisation:
+                    <a href="https://www.gida-global.org/care" target="_blank">
+                        Global Indigenous Data Alliance (GIDA) – CARE Principles
+                    </a>
+                </p>
+            </div>
+
+        </article>
+
+    </section>
+
+
+{% endblock %}

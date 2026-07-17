@@ -1,0 +1,257 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Portal{% endblock %}
+
+{% block content %}
+
+  <!-- Access request -->
+
+<div class="container mt-4">
+
+    <!-- Header -->
+    <div class="mb-4">
+        <h2>Assessment Portal</h2>
+        <p class="text-muted">
+            Review access requests, update metadata, and make cultural governance decisions.
+        </p>
+    </div>
+
+    <!-- Item  -->
+    <div class="card mb-4 shadow-sm">
+
+        <div class="card-body">
+
+            <h4>{{ item.title }}</h4>
+
+            <p>{{ item.description }}</p>
+
+            <span class="badge badge-danger">
+                {{ item.recordClassification }}
+            </span>
+
+            <span class="badge badge-info">
+                {{ item.review_status }}
+            </span>
+
+            <hr>
+
+            <p><strong>Category:</strong> {{ item.category }}</p>
+            <p><strong>Cultural Group:</strong> {{ item.cultural_group }}</p>
+
+        </div>
+
+    </div>
+
+    <div class="row">
+
+        <!-- Left Side: Request Table -->
+        <div class="col-md-6">
+
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-body">
+
+                    <h5>Access Requests</h5>
+
+                    {% if requests %}
+
+                    <table class="table table-bordered table-sm">
+
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Reason</th>
+                                <th>Status</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            {% for r in requests %}
+
+                            <tr>
+
+                                <td>
+                                    {{ r.name }}
+                                </td>
+
+                                <td>{{ r.reason }}</td>
+
+                                <td>
+                                    <span class="badge badge-info">
+                                        {{ r.requestStatus }}
+                                    </span>
+                                </td>
+
+                                <td>{{ r.dateRequest }}</td>
+
+                                <td>
+
+                                    <!-- Decision Form -->
+                                    <form method="POST"
+                                          action="{{ url_for('main.make_decision', request_id=r.request_id) }}">
+
+                                        <div class="form-group">
+
+                                            <select name="decision" class="form-control form-control-sm">
+
+                                                <option value="Approved">Approve</option>
+                                                <option value="Rejected">Reject</option>
+                                                <option value="Further Review">Further Review</option>
+
+                                            </select>
+
+                                        </div>
+
+                                        <div class="form-group">
+                                            <textarea name="comments"
+                                                      class="form-control form-control-sm"
+                                                      placeholder="Notes"
+                                                      rows="2"></textarea>
+                                        </div>
+
+                                        <button class="btn btn-sm btn-primary btn-block">
+                                            Submit Decision
+                                        </button>
+
+                                    </form>
+
+                                </td>
+
+                            </tr>
+
+                            {% endfor %}
+
+                        </tbody>
+
+                    </table>
+
+                    {% else %}
+
+                    <p class="text-muted">No access requests found.</p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Right Side Comments -->
+        <div class="col-md-6">
+
+            <!-- Editing Metadata -->
+            <div class="card shadow-sm mb-4">
+
+                <div class="card-body">
+
+                    <h5>Edit Cultural Metadata</h5>
+
+                    <form method="POST"
+                          action="{{ url_for('main.item_assessment', item_id=item.item_id) }}">
+
+                        <div class="form-group">
+                            <label>Sensitivity Notes</label>
+                            <textarea name="sensitivity_notes"
+                                      class="form-control"
+                                      rows="2">{{ item.sensitivity_notes }}</textarea>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Review Status</label>
+                            <select name="review_status" class="form-control">
+
+                                <option value="Public"
+                                        {% if item.review_status=='Public' %}selected{% endif %}>
+                                    Public
+                                </option>
+
+                                <option value="Restricted"
+                                        {% if item.review_status=='Restricted' %}selected{% endif %}>
+                                    Restricted
+                                </option>
+
+                                <option value="Under Review"
+                                        {% if item.review_status=='Under Review' %}selected{% endif %}>
+                                    Under Review
+                                </option>
+
+                            </select>
+                        </div>
+
+                        <button class="btn btn-warning btn-block">
+                            Update Metadata
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </div>
+
+            <!-- Comments -->
+            <div class="card shadow-sm">
+
+                <div class="card-body">
+
+                    <h5>Discussion</h5>
+
+                    <!-- ADD COMMENT -->
+                    <form method="POST"
+                          action="{{ url_for('main.add_item_comment', item_id=item.item_id) }}">
+
+                        <div class="form-group">
+                            <textarea name="comment"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Add discussion comment..."
+                                      required></textarea>
+                        </div>
+
+                        <button class="btn btn-outline-primary btn-sm btn-block">
+                            Post Comment
+                        </button>
+
+                    </form>
+
+                    <hr>
+
+                    <!-- Comments List -->
+                    {% if comments %}
+
+                    {% for c in comments %}
+
+                    <div class="border rounded p-2 mb-2">
+
+                        <strong>{{ c.first_name }} {{ c.last_name }}</strong>
+
+                        <p class="mb-1">{{ c.comment }}</p>
+
+                        <small class="text-muted">
+                            {{ c.created_at }}
+                        </small>
+
+                    </div>
+
+                    {% endfor %}
+
+                    {% else %}
+
+                    <p class="text-muted">No discussion yet.</p>
+
+                    {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}

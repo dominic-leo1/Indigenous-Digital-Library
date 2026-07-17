@@ -1,0 +1,363 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<main class="container my-5">
+
+    <ul class="nav nav-tabs">
+
+        <li class="nav-item">
+            <a class="nav-link active"
+               aria-current="page"
+               data-bs-toggle="tab"
+               href="#info">
+                Profile
+            </a>
+        </li>
+        {% if current_user.role in ["public", "library staff", "elder"] %}
+        <li class="nav-item">
+            <a class="nav-link"
+               data-bs-toggle="tab"
+               href="#request">
+                Request Role
+            </a>
+        </li>
+        {% endif %}
+        {% if current_user.role in ["admin"] %}
+        <li class="nav-item">
+            <a class="nav-link"
+               data-bs-toggle="tab"
+               href="#users">
+                Users
+            </a>
+        </li>        
+        <li class="nav-item">
+            <a class="nav-link"
+               data-bs-toggle="tab"
+               href="#roles">
+                Role Requests
+            </a>
+        </li>
+        {% endif %}
+        {% if current_user.role in ["admin", "library staff"] %}
+        <li class="nav-item">
+            <a class="nav-link"
+               data-bs-toggle="tab"
+               href="#access">
+                Access Requests
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+
+    <div class="tab-content border border-top-0 rounded-bottom p-4">
+
+
+        <div class="tab-pane fade show active" id="info">
+
+            <ul class="list-group">
+
+                <li class="list-group-item">
+                    <strong>Name:</strong> {{ current_user.name }}
+                </li>
+
+                <li class="list-group-item">
+                    <strong>Email:</strong> {{ current_user.email }}
+                </li>
+
+                <li class="list-group-item">
+                    <strong>Indigenous Community:</strong>
+                    {{ current_user.mob.value }}
+                </li>
+
+                <li class="list-group-item">
+                    <strong>Reviewer:</strong>
+                    {% if current_user.reviewer == 1 %}
+                        Yes
+                    {% else %}
+                        No
+                    {% endif %}
+                </li>
+
+                <li class="list-group-item">
+                    <strong>Role:</strong>
+                    {{ current_user.role }}
+                </li>
+
+            </ul>
+
+        </div>
+
+
+        <div class="tab-pane fade" id="request">
+
+            <p>
+                Complete the form below to request a role with specific access.  
+            </p>
+
+
+            <form method="POST">
+
+                {{ role_form.hidden_tag() }}
+
+
+                <div class="mb-3">
+
+                    {{ role_form.role.label(class="form-label") }}
+
+                    {{ role_form.role(class="form-select") }}
+
+                </div>
+
+
+                <div class="mb-3">
+
+                    {{ role_form.reason.label(class="form-label") }}
+
+                    {{ role_form.reason(
+                        class="form-control",
+                        rows="4",
+                        placeholder="Please advise why you require access"
+                    ) }}
+
+                </div>
+
+
+                {{ role_form.submit(class="btn btn-primary") }}
+
+
+            </form>
+
+        </div>
+
+        {% if current_user.role in ["admin"] %}
+        <div class="tab-pane fade" id="users">
+
+            <table class="table table-bordered">
+
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Role</th>
+                        <th>Mob</th>
+                        <th>Reviewer</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for use in uses %}
+
+                    <tr>
+
+                        <td>
+                            <a href="{{ url_for('main.user_details', user_id=use.user_id) }}">
+                                {{ use.user_id }}
+                            </a>
+                        </td>
+
+                        <td>
+                            {{ use.name }}
+                        </td>
+
+                        <td>
+                            {{ use.email }}
+                        </td>
+
+                        <td>
+                            {{ use.role }}
+                        </td>
+
+                        <td>
+                            {% if use.mob %}
+                                {{ use.mob }}
+                            {% else %}
+                                None
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            {% if use.reviewer == 1 %}
+                                Yes
+                            {% else %}
+                                No
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="6">
+                            No users found.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+        <div class="tab-pane fade" id="roles">
+
+            <table class="table table-bordered">
+
+                <thead>
+                    <tr>
+                        <th>User ID</th>
+                        <th>Requested Role</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Date Submitted</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for request in requests %}
+
+
+                    <tr>
+                        <td>
+                            <a href="{{ url_for('main.user_details', user_id=request.user_id) }}">
+                                {{ request.user_id }}
+                            </a>
+                        </td>
+                        <td>{{ request.role }}</td>
+
+                        <td>{{ request.reason }}</td>
+
+                        <td>
+
+                            {% if request.status == "approved" %}
+
+                                <span class="badge bg-success">
+                                    Approved
+                                </span>
+
+                            {% elif request.status == "rejected" %}
+
+                                <span class="badge bg-danger">
+                                    Rejected
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-warning">
+                                    Under Review
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>{{ request.created_at }}</td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="5">
+                            No pending role requests.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+        {% endif %}
+        </div>
+
+        {% if current_user.role in ["admin", "library staff"] %}
+
+        <div class="tab-pane fade" id="access">
+
+            <table class="table table-bordered">
+
+                <thead>
+                    <tr>
+                        <th>Item ID</th>
+                        <th>User ID</th>
+                        <th>Status</th>
+                        <th>Date Submitted</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                {% for request in accessrequests %}
+
+                    <tr>
+
+                        <td>
+                            <a href="{{ url_for('main.item_assessment', item_id=request.item_id) }}">
+                                {{ request.item_id }}
+                            </a>
+                        </td>
+
+                        <td>
+                            <a href="{{ url_for('main.user_details', user_id=request.user_id) }}">{{ request.user_id }}</a>
+                            
+                        </td>
+
+                        <td>
+
+                            {% if request.status == "approved" %}
+
+                                <span class="badge bg-success">
+                                    Approved
+                                </span>
+
+                            {% elif request.status == "rejected" %}
+
+                                <span class="badge bg-danger">
+                                    Rejected
+                                </span>
+
+                            {% else %}
+
+                                <span class="badge bg-warning">
+                                    Under Review
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {{ request.date }}
+                        </td>
+
+                    </tr>
+
+                {% else %}
+
+                    <tr>
+                        <td colspan="4">
+                            No access requests found.
+                        </td>
+                    </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% endif %}
+    </div>
+
+
+</main>
+
+{% endblock %}
